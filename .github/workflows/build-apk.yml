@@ -46,6 +46,33 @@ jobs:
           cp icon.png assets/icon.png
           npx @capacitor/assets generate --android --iconBackgroundColor '#0d1d40' --iconBackgroundColorDark '#060b22'
 
+      - name: Remove Icon Splash Screen
+        run: |
+          find android/app/src/main/res -name "splash.png" -delete
+          cat << 'EOF' > android/app/src/main/res/values/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+                  <item name="colorPrimary">@color/colorPrimary</item>
+                  <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+                  <item name="colorAccent">@color/colorAccent</item>
+              </style>
+
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
+              </style>
+
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@null</item>
+                  <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+                  <item name="windowSplashScreenBackground">#0d1d40</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
+          </resources>
+          EOF
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
