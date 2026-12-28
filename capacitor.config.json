@@ -1,7 +1,12 @@
-"plugins": {
+{
+  "appId": "com.bhashabuddy.app",
+  "appName": "Bhasha Buddy",
+  "webDir": ".",
+  "plugins": {
     "SplashScreen": {
       "launchShowDuration": 0,
       "launchAutoHide": true,
       "showSpinner": false
     }
   }
+}
