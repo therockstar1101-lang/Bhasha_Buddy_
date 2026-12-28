@@ -1,9 +1,7 @@
-{
-  "appId": "com.bhasha.buddy",
-  "appName": "Bhasha Buddy",
-  "webDir": "www",
-  "server": {
-    "url": "https://therockstar1101-lang.github.io/Bhasha_Buddy_/",
-    "cleartext": false
+"plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "showSpinner": false
+    }
   }
-}
