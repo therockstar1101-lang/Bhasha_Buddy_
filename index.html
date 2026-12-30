@@ -58,6 +58,22 @@ nav button:not(.t){background:none;box-shadow:none}nav button.on:not(.t){backgro
 .av,.av:not([src^="data:image/jpeg"]){width:68px;height:68px;flex:none}
 .stats{grid-template-columns:1fr}
 #pop{position:fixed;bottom:92px;left:16px;right:16px;max-width:340px;margin:auto;z-index:5;padding:12px}.dark #pop{background:#141a3ce8}#pop{background:#ffffffee}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hh label{display:flex;align-items:center;gap:6px}.hh input:not([type=radio]):not([type=file]){width:160px;padding:6px 10px}
+.hh{justify-content:flex-start}.sp{flex:1}
+.hh button.ib,.dm summary.ib{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border-radius:50%;font-size:22px;cursor:pointer;list-style:none;color:#fff;background:#ffffff26;border:1px solid #ffffff70;box-shadow:none}
+.dm summary::-webkit-details-marker{display:none}
+.dm,.dark .dm{position:relative;margin:0;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+.dm>div{position:absolute;right:0;top:50px;z-index:6;width:220px;background:#141a3cf5;border:1px solid #ffffff55;border-radius:18px;padding:6px}
+.dm>div button,.dm>div button:not(.t){display:block;width:100%;margin:0;text-align:left;background:none;box-shadow:none;border:0;color:#fff}
+#hl .c{-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}#hl .c::before{display:none}
+#dt,.hh #dt:not([type=radio]):not([type=file]){position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0;right:70px;top:60px;pointer-events:none}
+main{position:relative}
+#fab{position:fixed;right:20px;bottom:92px;width:58px;height:58px;padding:0;margin:0;border-radius:18px;display:flex;align-items:center;justify-content:center;z-index:5}
+#fab svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+#sq,input#sq:not([type=radio]):not([type=file]){position:fixed;bottom:94px;left:20px;right:90px;width:calc(100% - 110px);max-width:360px;z-index:5;margin:0;border-radius:30px}
+.hh .cal{position:relative;width:44px;height:44px;justify-content:center;border-radius:50%;font-size:22px;background:#ffffff26;border:1px solid #ffffff70;overflow:hidden}
+.hh .cal #dt:not([type=radio]):not([type=file]){position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:auto;cursor:pointer}
+#dt::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 </style>
 <body><div id="splash" aria-hidden="true"><img alt=""><h1>Bhasha Buddy</h1><p>Break language barriers.</p></div><main id="v"></main><nav id="n"></nav><div id="msg" role="status"></div>
 <script>
@@ -86,15 +102,20 @@ function render(){
  else if(tab=='translate')h=`<div class="r"><h2>Translator</h2></div><div class="r"><b>${src}</b><span aria-hidden="true">→</span><b>${other()}</b></div>
  <textarea id="in" rows="6" placeholder="Type text here..." oninput="draft=this.value">${esc(draft)}</textarea><button class="t" onclick="draft=out='';render()">Clear</button><button id="go" class="w" onclick="tr()">Translate</button>
  <div class="c"><b>Translation</b><p style="white-space:pre-wrap;user-select:text">${out?esc(out):'Translation yahan aayegi.'}</p><button onclick="copy()">📋 Copy translation</button></div>`;
- else if(tab=='history'){const l=get('history',[]);h=`<div class="r"><h2>History</h2></div>`+(l.length?`<button class="t" onclick="set('history',[]);render()">Clear history</button>`+l.map(x=>`<div class="c"><b>${esc(x[0])}</b><br>${esc(x[1])}</div>`).join(''):'<p>No translations yet.</p>')}
+ else if(tab=='history')h=`<div class="hh"><h2>History</h2><span class="sp"></span>
+ <label class="cal">📅<input id="dt" type="date" value="${hd}" aria-label="Calendar" onchange="hd=this.value;render()"></label>
+ <details class="dm"><summary class="ib" aria-label="More options">⋮</summary><div><button onclick="hf=!hf;render()">${hf?'📋 Sab dikhao':'⭐ Favourites'}</button><button onclick="hd=hs='';hf=hso=false;render()">✖ Filter hatao</button><button onclick="if(confirm('Poori history delete karni hai?')){set('history',[]);render()}">🗑️ Clear all</button></div></details></div>
+ ${hd||hf?`<p>${hf?'⭐ Favourites ':''}${hd?'📅 '+hd:''}</p>`:''}<div id="hl"></div>
+ ${hso?`<input id="sq" type="search" placeholder="Search history" value="${esc(hs)}" oninput="hs=this.value;hlist()">`:''}
+ <button id="fab" aria-label="Search" onclick="hso=!hso;hs='';render();$('sq')?.focus()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>`;
  else h=`<h2>Profile & Settings</h2><div class="m"><img src="${photo||LOGO}" width="110" height="110" alt="Profile picture"></div><label>Add / change picture<input type="file" accept="image/*" onchange="pick(this.files[0])"></label>
  <input id="nm" value="${esc(name)}" placeholder="Name"><input value="${esc(get('email',''))}" readonly aria-label="Email"><button class="w" onclick="save()">Save profile</button>
  <button class="t" onclick="set('dark2',${!dark});render()">${dark?'☀️ Light':'🌙 Dark'} theme</button>
  <button class="t w" onclick="logout()">Log out</button>
- <details><summary>About Bhasha Buddy</summary><p>A simple Hindi and English translator that helps you break language barriers. Translate both ways, copy results, see your last 50 translations, choose a theme and add your picture.</p><b>Made at HOXBRIDGE INTERNATIONAL</b></details>
+ <details><summary>About Bhasha Buddy</summary><p>A simple Hindi and English translator that helps you break language barriers. Translate both ways, copy results, see your last 500 translations, choose a theme and add your picture.</p><b>Made at HOXBRIDGE INTERNATIONAL</b></details>
  <details><summary>Terms of Use</summary><ul><li>Use Bhasha Buddy only for lawful purposes.<li>Translations are automatic and can be wrong. Check medical, legal or money matters with a qualified person.<li>The free translation service has limits and may sometimes be unavailable.<li>If you are under 18, use the app with a parent or guardian’s permission.<li>The app is provided as is, and these terms may be updated.</ul></details>
  <details><summary>Privacy Policy</summary><ul><li>Your account, picture, theme and history are saved only on this device. The password lock is basic, so do not reuse an important password.<li>Text you translate is sent to MyMemory, an online service. Do not enter passwords or private details.<li>You can clear history from the History screen. Clearing browser data removes saved app data.</ul></details>`;
- $('v').innerHTML=h;
+ $('v').innerHTML=h;if($('hl'))hlist();
 }
 function logout(){set('session','');reset();mode='login';render()}
 const W=[['Brave','बहादुर'],['Honest','ईमानदार'],['Curious','जिज्ञासु'],['Gentle','विनम्र'],['Wisdom','बुद्धिमानी'],['Friend','दोस्त'],['Dream','सपना'],['Effort','प्रयास'],['Patience','धैर्य'],['Success','सफलता'],['Nature','प्रकृति'],['Courage','साहस']];
@@ -114,6 +135,13 @@ function chk(){const g=$('sg').value.trim().toLowerCase(),s=w=>[...w].sort().joi
 function say(w){if(!window.speechSynthesis)return toast('Awaaz is browser mein nahi chalti.');const u=new SpeechSynthesisUtterance(w);u.lang='en-IN';speechSynthesis.speak(u)}
 function choose(l){if(src!=l)draft='';src=l;out='';go('translate')}
 function menu(){const o=$('pop');if(o)return o.remove();document.body.insertAdjacentHTML('beforeend',`<div id="pop" class="login"><button class="w" onclick="choose('Hindi')">Hindi → English</button><button class="w" onclick="choose('English')">English → Hindi</button></div>`)}
+let hs='',hd='',hf=false,hso=false;
+function hlist(){const s=hs.trim().toLowerCase(),day=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+ const r=get('history',[]).map((x,i)=>[x,i]).filter(([x])=>(!hf||x[3])&&(!hd||x[2]&&day(x[2])==hd)&&(!s||(x[0]+' '+x[1]).toLowerCase().includes(s)));
+ $('hl').innerHTML=r.map(([x,i])=>`<div class="c"><small>${x[2]?new Date(x[2]).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Purani entry'}</small><p><b>${esc(x[0])}</b><br>${esc(x[1])}</p><div class="hh"><button onclick="hc(${i})">📋 Copy</button><span class="sp">${x[3]?' ⭐':''}</span><details class="dm"><summary class="ib" aria-label="Options">⋮</summary><div><button onclick="hstar(${i})">${x[3]?'★ Favourite hatao':'⭐ Favourite / Save'}</button><button onclick="hdel(${i})">🗑️ Delete</button></div></details></div></div>`).join('')||'<p>Koi translation nahi mili.</p>'}
+function hdel(i){const l=get('history',[]);l.splice(i,1);set('history',l);hlist()}
+function hstar(i){const l=get('history',[]);l[i][3]=l[i][3]?0:1;set('history',l);hlist()}
+function hc(i){const k=out;out=get('history',[])[i][1];copy();out=k}
 function go(t){$('pop')?.remove();tab=t;render()}
 function swap(){src=other();if(out){draft=out;out=''}render()}
 function save(){const n=$('nm').value.trim();if(!n)return toast('Enter your name.');set('name',n);render();toast('Profile saved.')}
@@ -130,7 +158,7 @@ async function auth(){
  if(r){set('name',n);set('email',e);if(raw('email')===e)['history','photo','streak','quiz'].forEach(x=>{if(raw(x)!==undefined)set(x,raw(x))})}
  reset();render();
 }
-function reset(){tab='home';draft=out='';src='Hindi';qa=sc=null;hint=''}
+function reset(){hs=hd='';hf=hso=false;tab='home';draft=out='';src='Hindi';qa=sc=null;hint=''}
 function copy(){if(!out)return toast('Pehle translate karo.');const old=()=>{const a=document.createElement('textarea');a.value=out;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'Copied ✅':'Text select karke copy karo.')};navigator.clipboard?navigator.clipboard.writeText(out).then(()=>toast('Copied ✅'),old):old()}
 function chunks(q){const L=s=>new TextEncoder().encode(s).length,out=[];
  q.split('\n').forEach(line=>{let cur='';line.split(/(?<=\s)/).forEach(w=>{for(const ch of L(w)>450?[...w]:[w]){if(L(cur+ch)>450){out.push([cur,' ']);cur=''}cur+=ch}});out.push([cur,'\n'])});return out}
@@ -143,7 +171,7 @@ async function tr(){
    let t='';if(s.trim()){const r=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:s.trim(),langpair:pair}),{signal:AbortSignal.timeout(15000)}),d=await r.json();
     t=d.responseData?.translatedText;if(!r.ok||d.responseStatus!=200||!t||t.startsWith('MYMEMORY WARNING'))throw 0}
    res+=t+sep}
-  out=res.trim();set('history',[[q,out],...get('history',[])].slice(0,50));render()}
+  out=res.trim();set('history',[[q,out,Date.now(),0],...get('history',[])].filter((x,i)=>i<500||x[3]));render()}
  catch{toast('Translation failed. Check your internet, or the daily limit may be over.');b.disabled=false;b.textContent='Translate'}
 }
 function pick(f){if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=256;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,256,256);set('photo',c.toDataURL('image/jpeg',.8));render()};i.src=URL.createObjectURL(f)}
